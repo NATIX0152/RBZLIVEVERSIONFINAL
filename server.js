@@ -78,7 +78,7 @@ async function connectBot(username) {
   username = String(username || '').replace(/^@/, '').trim();
   if (!username) return;
   botState.username = username; botState.error = null; botState.chat = [];
-  conn = new TikTokLiveConnection(username);
+  conn = new TikTokLiveConnection(username, {});
   conn.on(WebcastEvent.CHAT, (d) => {
     botState.chat.push({ nickname: d.user?.nickname, comment: d.comment });
     botState.chat = botState.chat.slice(-30);
@@ -147,7 +147,7 @@ wss.on('connection', (ws) => {
   ws.send(JSON.stringify({ type: 'state', state: snapshot() }));
   ws.on('message', async (raw) => {
     let m; try { m = JSON.parse(raw); } catch { return; }
-    if (m.cmd === 'connect') await connectBot(m.username);
+    if (m.cmd === 'connect') { try { await connectBot(m.username); } catch (e) { botState.error = String(e?.message || e); botState.connecting = false; broadcast(); } }
     else if (m.cmd === 'disconnect') { await disconnectBot(); broadcast(); }
     else if (actions[m.cmd]) { actions[m.cmd](m); broadcast(); }
   });
