@@ -78,7 +78,7 @@ async function connectBot(username) {
   username = String(username || '').replace(/^@/, '').trim();
   if (!username) return;
   botState.username = username; botState.error = null; botState.chat = [];
-  conn = new TikTokLiveConnection(username, {});
+  conn = new TikTokLiveConnection(username, process.env.SIGN_API_KEY ? { signApiKey: process.env.SIGN_API_KEY } : {});
   conn.on(WebcastEvent.CHAT, (d) => {
     botState.chat.push({ nickname: d.user?.nickname, comment: d.comment });
     botState.chat = botState.chat.slice(-30);
