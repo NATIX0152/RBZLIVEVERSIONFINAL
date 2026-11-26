@@ -72,6 +72,22 @@ setInterval(() => {
 }, 1000);
 
 // ---------- Bot TikTok ----------
+// Compatible avec les deux formats de message cadeau (gift / giftDetails).
+function parseGift(d) {
+  const g = d.gift || d.giftDetails || {};
+  const u = d.user || {};
+  const type = g.type ?? g.giftType;
+  return {
+    uniqueId: u.uniqueId || u.nickname || String(u.userId || 'inconnu'),
+    nickname: u.nickname || u.uniqueId || 'Inconnu',
+    avatar: u.profilePicture?.url?.[0] || u.avatarThumb?.urlList?.[0],
+    giftName: g.name || g.giftName || 'Cadeau',
+    coins: Number(g.diamondCount) || 0,
+    count: Number(d.repeatCount) || 1,
+    streakable: type === 1,
+  };
+}
+
 let conn = null;
 async function connectBot(username) {
   await disconnectBot();
@@ -85,14 +101,12 @@ async function connectBot(username) {
     broadcast('chat', { chat: { nickname: d.user?.nickname, comment: d.comment } });
   });
   conn.on(WebcastEvent.GIFT, (d) => {
-    // Cadeau "streakable" (giftType 1) : on ne compte qu'à la fin du combo.
-    if (d.giftDetails?.giftType === 1 && !d.repeatEnd) return;
-    addGift({
-      uniqueId: d.user?.uniqueId, nickname: d.user?.nickname || d.user?.uniqueId,
-      avatar: d.user?.profilePicture?.url?.[0],
-      giftName: d.giftDetails?.giftName, coins: d.giftDetails?.diamondCount || 0,
-      count: d.repeatCount || 1,
-    });
+    const g = parseGift(d);
+    console.log('[gift]', g.nickname, g.giftName, 'x' + g.count, '=' + g.coins, g.streakable ? '(combo)' : '', d.repeatEnd ? '(fin)' : '');
+    // Cadeau "combo" : on ne compte qu'à la fin de la série.
+    if (g.streakable && !d.repeatEnd) return;
+    const counted = addGift(g);
+    if (!counted) { botState.chat.push({ nickname: g.nickname, comment: `🎁 ${g.giftName} ×${g.count} (non compté : enchère non démarrée ou sous la mise min.)` }); broadcast(); }
   });
   conn.on('disconnected', () => { botState.connected = false; broadcast(); });
   conn.on('error', (e) => { botState.error = String(e?.message || e); broadcast(); });
