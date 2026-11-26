@@ -27,7 +27,7 @@ const defaults = () => ({
   winner: null,
 });
 let S = defaults();
-const botState = { connected: false, username: '', error: null, chat: [] };
+const botState = { connected: false, connecting: false, username: '', error: null, chat: [] };
 
 const leaderboard = () =>
   Object.values(S.bids).sort((a, b) => b.coins - a.coins).slice(0, 10);
@@ -96,12 +96,15 @@ async function connectBot(username) {
   });
   conn.on('disconnected', () => { botState.connected = false; broadcast(); });
   conn.on('error', (e) => { botState.error = String(e?.message || e); broadcast(); });
+  botState.connecting = true; broadcast();
   try {
     await conn.connect();
     botState.connected = true;
   } catch (e) {
-    botState.connected = false; botState.error = String(e?.message || e);
+    botState.connected = false; botState.error = String(e?.message || e) || 'Connexion impossible (live hors ligne ou pseudo incorrect)';
+    console.error('[bot]', botState.error);
   }
+  botState.connecting = false;
   broadcast();
 }
 async function disconnectBot() {

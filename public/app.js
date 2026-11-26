@@ -41,7 +41,7 @@ function render() {
   if (s.winner) w.innerHTML = `🏆 Gagnant : <b>${esc(s.winner.nickname)}</b> avec ${fmt(s.winner.coins)} 🪙`;
   $('#glog').innerHTML = s.log.map((l) => `<div><b>${esc(l.nickname)}</b> — ${esc(l.giftName)} ×${l.count} = ${fmt(l.coins)} 🪙</div>`).join('') || '<div class="empty">Aucun cadeau.</div>';
   $('#botdot').classList.toggle('ok', s.bot.connected);
-  $('#bottxt').textContent = s.bot.connected ? 'Bot connecté à @' + s.bot.username : 'Bot déconnecté';
+  $('#bottxt').textContent = s.bot.connected ? 'Bot connecté à @' + s.bot.username : s.bot.connecting ? 'Connexion à @' + s.bot.username + '…' : 'Bot déconnecté';
   $('#b-err').textContent = s.bot.error ? 'Erreur : ' + s.bot.error : '';
   if (!filled) { filled = true; ['duration', 'minBid', 'snipeDelay', 'bonusTime'].forEach((k) => $('#s-' + k).value = s[k]); $('#s-bonusEnabled').checked = s.bonusEnabled; $('#s-tieOvertime').checked = s.tieOvertime; $('#b-user').value = s.bot.username || ''; s.bot.chat.forEach(addChat); }
 }
