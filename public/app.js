@@ -16,6 +16,9 @@ document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
   document.querySelectorAll('main section').forEach((s) => s.classList.toggle('hide', s.id !== 'tab-' + b.dataset.tab));
 });
 document.querySelectorAll('[data-cmd]').forEach((b) => b.onclick = () => send({ cmd: b.dataset.cmd }));
+const setAll = (p) => { const s = state; send({ cmd: 'settings', duration: s.duration, minBid: s.minBid, snipeDelay: s.snipeDelay, bonusTime: s.bonusTime, bonusEnabled: s.bonusEnabled, tieOvertime: s.tieOvertime, ...p }); };
+document.querySelectorAll('[data-step]').forEach((b) => b.onclick = () => state && setAll({ [b.dataset.step]: Math.max(0, state[b.dataset.step] + +b.dataset.d) }));
+$('#tie').onclick = () => state && setAll({ tieOvertime: !state.tieOvertime });
 document.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => send({ cmd: 'addTime', seconds: +b.dataset.add }));
 $('#save').onclick = () => send({ cmd: 'settings', duration: +$('#s-duration').value, minBid: +$('#s-minBid').value, snipeDelay: +$('#s-snipeDelay').value, bonusTime: +$('#s-bonusTime').value, bonusEnabled: $('#s-bonusEnabled').checked, tieOvertime: $('#s-tieOvertime').checked });
 $('#sim').onclick = () => { const [g, c] = $('#sim-g').value.split('|'); send({ cmd: 'simulate', nickname: $('#sim-n').value || 'Viewer', giftName: g, coins: +c, count: +$('#sim-c').value || 1 }); };
@@ -28,11 +31,11 @@ const LABEL = { idle: 'En attente', running: 'En cours', paused: 'En pause', end
 function render() {
   const s = state;
   $('#timer').textContent = mmss(s.remaining);
+  $('#mini').textContent = mmss(s.remaining); $('#v-minBid').textContent = fmt(s.minBid); $('#v-bonusTime').textContent = s.bonusTime + 's'; $('#v-snipeDelay').textContent = s.snipeDelay + 's'; $('#tie').textContent = s.tieOvertime ? 'ON' : 'OFF'; $('#tie').classList.toggle('on', s.tieOvertime);
   $('#timer').classList.toggle('low', s.status === 'running' && s.remaining <= 10);
   const b = $('#badge'); b.textContent = LABEL[s.status]; b.className = 'badge ' + s.status;
   $('#total').textContent = fmt(s.totalCoins); $('#parts').textContent = s.participants; $('#gifts').textContent = s.giftCount;
-  $('#top').textContent = s.leaderboard[0] ? fmt(s.leaderboard[0].coins) : '–';
-  $('#lbempty').classList.toggle('hide', s.leaderboard.length > 0);
+    $('#lbempty').classList.toggle('hide', s.leaderboard.length > 0);
   $('#lb').innerHTML = s.leaderboard.map((u, i) => `<li><span class="rank">${i + 1}</span><span class="av" style="background-image:url('${esc(u.avatar || '')}')"></span><span class="nm">${esc(u.nickname)}</span><span class="cn">${fmt(u.coins)} 🪙</span><button class="x" title="Retirer" onclick="send({cmd:'removeBid',uniqueId:'${esc(u.uniqueId)}'})">✕</button></li>`).join('');
   const w = $('#win'); w.classList.toggle('hide', !(s.status === 'ended' && s.winner));
   if (s.winner) w.innerHTML = `🏆 Gagnant : <b>${esc(s.winner.nickname)}</b> avec ${fmt(s.winner.coins)} 🪙`;

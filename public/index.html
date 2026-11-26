@@ -13,25 +13,29 @@
 </aside>
 <main>
 <section id="tab-auction">
-  <h1>Enchère en direct <span id="badge" class="badge">En attente</span></h1>
-  <p class="sub">Chaque cadeau détecté dans le live est compté automatiquement.</p>
-  <div id="win" class="win hide"></div>
-  <div class="card"><div id="timer" class="timer">01:00</div></div>
-  <div class="grid g4">
-    <div class="card stat"><div class="v" id="total">0</div><div class="l">🪙 Pièces totales</div></div>
-    <div class="card stat"><div class="v" id="parts">0</div><div class="l">👥 Participants</div></div>
-    <div class="card stat"><div class="v" id="gifts">0</div><div class="l">🎁 Cadeaux</div></div>
-    <div class="card stat"><div class="v" id="top">–</div><div class="l">👑 Meilleure enchère</div></div>
+  <div class="card head">
+    <div class="ico">🔨</div>
+    <div class="ttl"><h1>Live Auction <span id="badge" class="badge">En attente</span></h1><div class="sub">Chaque cadeau détecté dans le live est compté automatiquement.</div></div>
+    <div class="ctl">
+      <button class="btn start" data-cmd="start">▷ START</button>
+      <button class="btn pause" data-cmd="pause">⏸ PAUSE</button>
+      <button class="btn reset" data-cmd="reset">↺ RESET</button>
+    </div>
+    <div class="chips"><span class="chip p">👥 <b id="parts">0</b></span><span class="chip g">🪙 <b id="total">0</b></span><span class="chip">🎁 <b id="gifts">0</b></span><span class="chip">⏱ <b id="mini">0:00</b></span></div>
   </div>
-  <div class="card"><h3>Classement</h3><ul class="lb" id="lb"></ul><div id="lbempty" class="empty">Aucune enchère pour l'instant.</div></div>
-  <div class="card" style="margin-top:48px"><h3>Contrôles</h3>
-    <div class="row">
-      <button class="btn start" data-cmd="start">▶ Démarrer</button>
-      <button class="btn pause" data-cmd="pause">⏸ Pause</button>
-      <button class="btn reset" data-cmd="reset">↺ Reset</button>
-      <button class="btn" data-add="-30">−30s</button><button class="btn" data-add="-10">−10s</button>
-      <button class="btn" data-add="10">+10s</button><button class="btn" data-add="30">+30s</button>
-    </div></div>
+  <div id="win" class="win hide"></div>
+  <div class="grid g5">
+    <div class="card ctl-card"><div class="cl">⏱ TIMER</div><div class="cv" id="timer">01:00</div>
+      <div class="adj"><button data-add="-30">−30s</button><button data-add="-10">−10s</button><button data-add="10">+10s</button><button data-add="30">+30s</button></div></div>
+    <div class="card ctl-card"><div class="cl green">🪙 MIN BID</div><div class="cv step"><button data-step="minBid" data-d="-1">−</button><span id="v-minBid">0</span><button data-step="minBid" data-d="1">+</button></div></div>
+    <div class="card ctl-card"><div class="cl gold">⚡ TIE OVERTIME</div><div class="cv"><button class="tog" id="tie">OFF</button></div></div>
+    <div class="card ctl-card"><div class="cl gold">◎ BONUS TIME</div><div class="cv step"><button data-step="bonusTime" data-d="-5">−</button><span id="v-bonusTime">0s</span><button data-step="bonusTime" data-d="5">+</button></div></div>
+    <div class="card ctl-card"><div class="cl red">🛡 SNIPE DELAY</div><div class="cv step"><button data-step="snipeDelay" data-d="-5">−</button><span id="v-snipeDelay">0s</span><button data-step="snipeDelay" data-d="5">+</button></div></div>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>Preview <span class="mut">(overlay OBS)</span></h3><iframe class="pv" src="overlay.html" title="preview"></iframe></div>
+    <div class="card"><h3>Classement</h3><ul class="lb" id="lb"></ul><div id="lbempty" class="empty">Aucune enchère pour l'instant.</div></div>
+  </div>
 </section>
 
 <section id="tab-settings" class="hide">
